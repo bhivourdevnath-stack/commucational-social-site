@@ -2,12 +2,12 @@
 
 {% block content %}
     <h1>Edit profile</h1>
-    <from action="" method="post">
+    <form action="" method="post">
         {{ form.hidden_tag() }}
         <p>
             {{ form.username.label }}<br>
-            {{ form.username(size) }}<br>
-            {% for error in form.username.error %}
+            {{ form.username(size=32) }}<br>
+            {% for error in form.username.errors %}
             <span style="color: red;">[{{ error }}]</span>
             {% endfor %}
         </p>
@@ -15,9 +15,9 @@
             {{ form.about_me.label }}<br>
             {{ form.about_me(cols=50, rows=4) }}<br>
             {% for error in form.about_me.errors %}
-            <spen style="color: red;">[{{ error }}]</spen>
+            <span style="color: red;">[{{ error }}]</span>
             {% endfor %}
         </p>
-        <p>{{ from.submit() }}</p>
-    </from>
+        <p>{{ form.submit() }}</p>
+    </form>
 {% endblock %}
