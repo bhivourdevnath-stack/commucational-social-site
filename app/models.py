@@ -30,7 +30,9 @@ class User(UserMixin, db.Model):
 
     about_me: so.Mapped[Optional[str]] = so.mapped_column(sa.String(140))
     last_seen: so.Mapped[Optional[datetime]] = so.mapped_column(default=lambda: datetime.now(timezone.utc))
-    
+    language: so.Mapped[Optional[str]] = so.mapped_column(sa.String(5))
+
+
     def __repr__(self):
         return '<User {}>'.format(self.username)
     
@@ -122,7 +124,8 @@ class Post(db.Model):
     user_id: so.Mapped[User] = so.mapped_column(sa.ForeignKey(User.id), index=True)
 
     author: so.Mapped[User] = so.relationship(back_populates='posts')
-
+    language: so.Mapped[Optional[str]] = so.mapped_column(sa.String(5))
+    
     def __repr__(self):
         return '<Post {}>'.format(self.body)
 

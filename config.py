@@ -1,7 +1,3 @@
-
-
-
-
 import os
 basedir = os.path.abspath(os.path.dirname(__file__))
 
@@ -20,5 +16,11 @@ class Config:
     MAIL_PASSWORD = os.environ.get('MAIL_PASSWORD')
     ADMINS = ['bhivourdevnath@gmail.com']
     POSTS_PER_PAGE = 10
+    LANGUAGES = ['en', 'es']
+
+    # LibreTranslate can be self-hosted or pointed at a compatible hosted
+    # instance. Keep credentials in the environment instead of source code.
+    LT_API_URL = os.environ.get('LT_API_URL', 'http://localhost:5000/translate')
+    LT_API_KEY = os.environ.get('LT_API_KEY')
 
 

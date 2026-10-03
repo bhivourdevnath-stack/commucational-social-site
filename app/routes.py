@@ -1,5 +1,5 @@
 from . import app
-from flask import flash, redirect, render_template, url_for, request
+from flask import flash, redirect, render_template, url_for, request, g
 from app.forms import LoginForm, EditProfileForm
 from flask_login import current_user, login_user, logout_user, login_required
 import sqlalchemy as sa 
@@ -11,6 +11,9 @@ from datetime import datetime, timezone
 from app.forms import EmptyForm, PostForm
 from app.forms import ResetPasswordRequestForm, ResetPasswordForm
 from app.email import send_password_reset_email
+from flask_babel import get_locale
+from langdetect import detect, LangDetectException
+from app.translate import translate
 
 
 @app.route('/', methods=['GET', 'POST'])
@@ -19,7 +22,11 @@ from app.email import send_password_reset_email
 def index():
     form = PostForm()
     if form.validate_on_submit():
-        post = Post(body=form.post.data, author=current_user)
+        try:
+            language = detect(form.post.data)
+        except LangDetectException:
+            language = None
+        post = Post(body=form.post.data, author=current_user, language=language)
         db.session.add(post)
         db.session.commit()
         flash('Your post is now live!')
@@ -76,6 +83,7 @@ def before_request():
     if current_user.is_authenticated:
         current_user.last_seen = datetime.now(timezone.utc)
         db.session.commit()
+        g.locale = str(get_locale())
 
 
 @app.route('/edit_profile', methods=['GET', 'POST'])
@@ -131,6 +139,28 @@ def unfollow(username):
         return redirect(url_for('index'))
 
 
+@app.route('/follow/<username>', methods=['POST'])
+@login_required
+def follow(username):
+    form = EmptyForm()
+    if form.validate_on_submit():
+        user = db.session.scalar(
+            sa.select(User).where(User.username == username)
+        )
+        if user is None:
+            flash(f'User {username} not found.')
+            return redirect(url_for('index'))
+        if user == current_user:
+            flash('You cannot follow yourself!')
+            return redirect(url_for('user', username=username))
+        current_user.follow(user)
+        db.session.commit()
+        flash(f'You are following {username}!')
+        return redirect(url_for('user', username=username))
+    else:
+        return redirect(url_for('index'))
+
+
 
 @app.route('/explore')
 @login_required
@@ -141,6 +171,28 @@ def explore():
     next_url = url_for('explore', page=posts.next_num) if posts.has_next else None
     prev_url = url_for('explore', page=posts.prev_num) if posts.has_prev else None
     return render_template('index.html', title='Explore', user=current_user, posts=posts.items, next_url=next_url, prev_url=prev_url)
+
+
+@app.route('/translate', methods=['POST'])
+@login_required
+def translate_post():
+    data = request.get_json(silent=True)
+    if not isinstance(data, dict) or not isinstance(data.get('post_id'), int):
+        return {'error': 'A valid post_id is required.'}, 400
+
+    post = db.session.get(Post, data['post_id'])
+    if post is None or not post.language:
+        return {'error': 'This post cannot be translated.'}, 404
+
+    source_language = post.language.split('-')[0].lower()
+    dest_language = (getattr(g, 'locale', None) or 'en').split('-')[0].lower()
+    if source_language == dest_language:
+        return {'text': post.body}
+
+    try:
+        return {'text': translate(post.body, source_language, dest_language)}
+    except RuntimeError as error:
+        return {'error': str(error)}, 502
 
 
 @app.route('/reset_password_request', methods=['GET', 'POST'])
@@ -170,5 +222,4 @@ def reset_password(token):
         flash('Your password has been reset.')
         return redirect(url_for('login'))
     return render_template('reset_password.html', form=form)    
-
 

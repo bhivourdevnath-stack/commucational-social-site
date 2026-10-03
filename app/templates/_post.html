@@ -11,7 +11,14 @@
                 </a>
                 said {{ moment(post.timestamp).fromNow() }}:
                 <br>
-                {{ post.body }}
+                <span id="post{{ post.id }}">{{ post.body }}</span>
+                <br>
+                {% if post.language and post.language != g.locale %}
+                <br><br>
+                <a href="#" class="translate-link" data-post-id="{{ post.id }}"
+                   data-translate-url="{{ url_for('translate_post') }}"
+                   onclick="translatePost(event, this)">{{ _('Translate') }}</a>
+                {% endif %}
             </td>
         </tr>
     </table>

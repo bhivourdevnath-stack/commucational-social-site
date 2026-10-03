@@ -68,5 +68,32 @@
         integrity="sha384-C6RzsynM9kWDrMNeT87bh95OGNyZPhcTNXj1NW7RuBCsyN/o0jlpcV8Qyq46cDfL"
         crossorigin="anonymous"></script>
         {{ moment.include_moment() }}
+        {{ moment.lang(g.locale) }}
+        <script>
+          async function translatePost(event, link) {
+            event.preventDefault();
+            const postId = link.dataset.postId;
+            link.textContent = {{ _('Translating...')|tojson }};
+            link.setAttribute('aria-busy', 'true');
+            try {
+              const response = await fetch(link.dataset.translateUrl, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ post_id: Number(postId) })
+              });
+              const data = await response.json();
+              if (!response.ok) throw new Error(data.error || {{ _('Translation failed.')|tojson }});
+              const result = document.createElement('span');
+              result.className = 'translated-post';
+              result.textContent = data.text;
+              link.replaceWith(result);
+            } catch (error) {
+              link.textContent = error.message || {{ _('Translation failed.')|tojson }};
+              link.href = '#';
+            } finally {
+              link.removeAttribute('aria-busy');
+            }
+          }
+        </script>
   </body>
 </html>
