@@ -2,9 +2,11 @@ import os
 import subprocess
 import sys
 import click
-from app import app
+from flask import Blueprint
 
-@click.group()
+bp = Blueprint('cli', __name__, cli_group=None)
+
+@bp.cli.group()
 def translate():
     """Translation and localization commands."""
 
@@ -37,7 +39,7 @@ def init(lang):
     os.remove('messages.pot')
 
 
-app.cli.add_command(translate)
+
 
 
 

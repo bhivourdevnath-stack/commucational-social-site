@@ -1,5 +1,8 @@
 import os
+from dotenv import load_dotenv
+
 basedir = os.path.abspath(os.path.dirname(__file__))
+load_dotenv(os.path.join(basedir, '.env'))
 
 class Config:
     SECRET_KEY = os.environ.get("SECRET_KEY") or 'you-will-never-guess'
@@ -17,6 +20,8 @@ class Config:
     ADMINS = ['bhivourdevnath@gmail.com']
     POSTS_PER_PAGE = 10
     LANGUAGES = ['en', 'es']
+    ELASTICSEARCH_URL = os.environ.get('ELASTICSEARCH_URL')
+    REDIS_URL = os.environ.get('REDIS_URL') or 'redis://'
 
     # LibreTranslate can be self-hosted or pointed at a compatible hosted
     # instance. Keep credentials in the environment instead of source code.

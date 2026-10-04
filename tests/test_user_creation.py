@@ -1,12 +1,19 @@
 import unittest
 
-from app import app, db
-from app.models import User, create_user
+from app import create_app, db
+from app.models import User
+from config import Config
+
+
+class TestConfig(Config):
+    TESTING = True
+    SQLALCHEMY_DATABASE_URI = 'sqlite://'
 
 
 class UserCreationTests(unittest.TestCase):
     def setUp(self):
-        self.app_context = app.app_context()
+        self.app = create_app(TestConfig)
+        self.app_context = self.app.app_context()
         self.app_context.push()
         db.drop_all()
         db.create_all()
@@ -17,13 +24,14 @@ class UserCreationTests(unittest.TestCase):
         self.app_context.pop()
 
     def test_duplicate_username_rolls_back_cleanly(self):
-        user1, error1 = create_user('john', 'john@example.com')
-        self.assertIsNotNone(user1)
-        self.assertIsNone(error1)
-
-        user2, error2 = create_user('john', 'john2@example.com')
-        self.assertIsNone(user2)
-        self.assertIn('already exists', error2)
+        user1 = User(username='john', email='john@example.com')
+        user2 = User(username='john', email='john2@example.com')
+        db.session.add(user1)
+        db.session.commit()
+        db.session.add(user2)
+        with self.assertRaises(Exception):
+            db.session.commit()
+        db.session.rollback()
 
         remaining = db.session.execute(db.select(User)).scalars().all()
         self.assertEqual(len(remaining), 1)

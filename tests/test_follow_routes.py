@@ -1,14 +1,20 @@
 import unittest
 
-from app import app, db
+from app import create_app, db
 from app.models import User
+from config import Config
+
+
+class TestConfig(Config):
+    TESTING = True
+    WTF_CSRF_ENABLED = False
+    SQLALCHEMY_DATABASE_URI = 'sqlite://'
 
 
 class FollowRouteTests(unittest.TestCase):
     def setUp(self):
-        self.original_csrf_setting = app.config.get('WTF_CSRF_ENABLED', True)
-        app.config['WTF_CSRF_ENABLED'] = False
-        self.app_context = app.app_context()
+        self.app = create_app(TestConfig)
+        self.app_context = self.app.app_context()
         self.app_context.push()
         db.drop_all()
         db.create_all()
@@ -18,7 +24,7 @@ class FollowRouteTests(unittest.TestCase):
         db.session.add_all([self.follower, self.followed])
         db.session.commit()
 
-        self.client = app.test_client()
+        self.client = self.app.test_client()
         with self.client.session_transaction() as session:
             session['_user_id'] = str(self.follower.id)
             session['_fresh'] = True
@@ -27,7 +33,6 @@ class FollowRouteTests(unittest.TestCase):
         db.session.remove()
         db.drop_all()
         self.app_context.pop()
-        app.config['WTF_CSRF_ENABLED'] = self.original_csrf_setting
 
     def test_user_page_renders_follow_form(self):
         response = self.client.get('/user/susan')
