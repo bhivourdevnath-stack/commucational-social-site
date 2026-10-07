@@ -19,6 +19,11 @@ instance/
 .webassets-cache/
 .env
 .env.*
+!.env.example
+!.env.*.example
+worker/.dev.vars
+frontend/.env.local
+frontend/.vercel/
 
 # Database files
 *.sqlite3
