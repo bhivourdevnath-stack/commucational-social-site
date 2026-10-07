@@ -12,4 +12,4 @@ def make_shell_context():
             'Message': Message, 'Notification': Notification, 'Task': Task}
 
 if __name__ == "__main__":
-    app.run(debug=True)
+    app.run()
