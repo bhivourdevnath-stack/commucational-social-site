@@ -1,8 +1,49 @@
 {% extends "base.html" %}
 {% block body_class %}bialk-app{% endblock %}
 {% block content %}<div class="bialk-shell">
-  <aside class="side-rail"><a class="rail-brand" href="{{ url_for('main.index') }}">B</a><a class="rail-avatar" href="{{ url_for('main.index') }}">#</a><div class="rail-user"><span class="avatar avatar-you">{{ current_user.username[:1]|upper }}</span><span><b>{{ current_user.username }}</b><small>Online</small></span></div></aside>
-  <aside class="feed-sidebar"><a class="brand-word" href="{{ url_for('main.index') }}">Bialk</a><p class="side-label">MESSAGES</p><a class="side-link" href="{{ url_for('main.index') }}">← Back to home</a>{% for person in conversations %}<a class="side-link" href="{{ url_for('main.conversation', username=person.username) }}">{{ person.username }}</a>{% endfor %}</aside>
-  <main class="feed-main"><header class="feed-header"><strong>Direct messages</strong><span>Your conversations</span></header>{% if conversations %}<div class="conversation-list">{% for person in conversations %}<a class="conversation-row" href="{{ url_for('main.conversation', username=person.username) }}"><span class="avatar avatar-you">{{ person.username[:1]|upper }}</span><span><b>{{ person.username }}</b><small>Open conversation</small></span><span class="conversation-arrow">→</span></a>{% endfor %}</div>{% else %}<div class="empty-state">No conversations yet. Visit a profile and choose Message to start one.</div>{% endif %}</main>
+  <aside class="side-rail">
+    <a class="rail-brand" href="{{ url_for('main.index') }}">B</a>
+    <a class="rail-avatar" href="{{ url_for('main.index') }}">#</a>
+
+  </aside>
+  <aside class="feed-sidebar">
+    <a class="brand-word" href="{{ url_for('main.index') }}">
+      Bialk
+    </a>
+      <p class="side-label">MESSAGES</p>
+      <a class="side-link" href="{{ url_for('main.index') }}">← Back to home</a>
+      {% for person in conversations %}
+      <a class="side-link" href="{{ url_for('main.conversation', username=person.username) }}">{{ person.username }}</a>
+      {% endfor %}
+      <a class="index-profile" href="{{ url_for('main.user', username=current_user.username) }}" aria-label="Open {{ current_user.username }} profile">
+      <span class="profile-avatar-wrap"><img src="{{ current_user.avatar(48) }}" alt=""><i></i></span>
+      <span class="index-profile-copy">
+        <b>{{ current_user.username }}</b>
+        <small>Online</small>
+      </span>
+      </a>
+    </aside>
+  <main class="feed-main">
+    <header class="feed-header">
+      <strong>Direct messages</strong>
+      <span>Your conversations</span>
+    </header>
+    {% if conversations %}
+    <div class="conversation-list">
+      {% for person in conversations %}
+      <a class="conversation-row" href="{{ url_for('main.conversation', username=person.username) }}">
+        <span class="avatar avatar-you">{{ person.username[:1]|upper }}</span>
+        <span>
+          <b>{{ person.username }}</b>
+          <small>Open conversation</small>
+        </span><span class="conversation-arrow">→</span>
+      </a>
+      {% endfor %}
+    </div>{% else %}
+    <div class="empty-state">
+      No conversations yet. Visit a profile and choose Message to start one.
+    </div>
+    {% endif %}
+  </main>
   <aside class="right-sidebar"><div class="online-heading">DIRECT MESSAGES</div><p>Choose a conversation or start one from a user profile.</p></aside>
 </div>{% endblock %}

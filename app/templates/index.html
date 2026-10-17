@@ -9,17 +9,7 @@
     </a>
     <a class="rail-avatar" href="{{ url_for('main.messages') }}" title="Messages">✉</a>
     <a class="rail-add" href="#composer" aria-label="Write a post">+</a>
-    <div class="rail-user">
-      <span class="avatar avatar-you">
-        {{ current_user.username[:1]|upper }}
-      </span>
-      <span>
-        <b>
-          {{ current_user.username }}
-        </b>
-        <small>Online</small>
-      </span>
-    </div>
+
   </aside>
   <aside class="feed-sidebar">
     <a class="brand-word" href="{{ url_for('main.index') }}">Bialk</a>
@@ -28,6 +18,10 @@
     <a class="side-link{% if request.endpoint == 'main.explore' %} active{% endif %}" href="{{ url_for('main.explore') }}"># explore</a>
     <a class="side-link" href="{{ url_for('main.index') }}"># following</a>
     <a class="side-link" href="{{ url_for('main.messages') }}">✉ direct messages</a>
+    <a class="index-profile" href="{{ url_for('main.user', username=current_user.username) }}" aria-label="Open {{ current_user.username }} profile">
+      <span class="profile-avatar-wrap"><img src="{{ current_user.avatar(48) }}" alt=""><i></i></span>
+      <span class="index-profile-copy"><b>{{ current_user.username }}</b><small>Online</small></span>
+    </a>
   </aside>
   <main class="feed-main">
     <header class="feed-header">
