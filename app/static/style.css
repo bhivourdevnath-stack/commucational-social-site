@@ -49,6 +49,7 @@ body.bialk-app { margin:0; min-height:100vh; background:#202124; color:#e1e5eb; 
 .feed-header { height:37px;display:flex;align-items:center;gap:12px;border-bottom:1px solid #27282c;margin:0 -16px 10px;padding:0 16px;color:#9da7b5;font-size:11px; }
 .feed-header strong { color:#f3f4f6;font-size:13px; }
 .feed-header a { margin-left:auto;color:#9da7b5;text-decoration:none; }
+.feed-header a + a { margin-left:0; }
 .post-list { display:grid;gap:8px; }
 .post-card { display:flex;gap:10px;padding:11px;border:1px solid #414349;border-radius:6px;background:#2c2d31; }
 .post-avatar { width:30px;height:30px;border-radius:50%; }
@@ -91,14 +92,16 @@ body.bialk-app { margin:0; min-height:100vh; background:#202124; color:#e1e5eb; 
 @media (max-width:600px) { .bialk-app .bialk-shell { grid-template-columns:48px minmax(0,1fr); } .feed-sidebar { display:none; } .feed-main { padding:0 10px 16px; } .feed-header { margin-left:-10px;margin-right:-10px;padding:0 10px; } .rail-user { left:5px; } .rail-user span:last-child { display:none; } }
 
 /* Discord-inspired account and profile surfaces */
-.feed-sidebar { position:relative; min-height:100vh; padding-bottom:72px; }
-.index-profile { position:absolute;bottom:8px;left:8px;right:8px;display:flex;align-items:center;gap:10px;min-height:54px;padding:7px 9px;border-radius:7px;background:#232428;color:#eee;text-decoration:none; }
-.index-profile:hover { background:#202125;color:#fff; }
+.feed-sidebar { position:relative; min-height:calc(100vh - 48px); padding-bottom:72px; }
+.index-profile { position:absolute;bottom:8px;left:8px;right:8px;display:flex;align-items:center;gap:7px;min-height:54px;padding:7px;border-radius:7px;background:#232428;color:#eee; }
+.index-profile:hover { background:#202125; }
+.profile-link { display:flex;align-items:center;gap:8px;flex:1;min-width:0;color:#eee;text-decoration:none; }
+.profile-link:hover { color:#fff; }
 .profile-avatar-wrap { position:relative;display:block;width:36px;height:36px;flex:none; }
 .profile-avatar-wrap img { width:36px;height:36px;border-radius:50%;object-fit:cover; }
 .profile-avatar-wrap i,.profile-online i { position:absolute;right:-1px;bottom:0;width:12px;height:12px;border:2px solid #232428;border-radius:50%;background:#3ba55c; }
 .index-profile-copy b,.index-profile-copy small { display:block; }
-.index-profile-copy b { font-size:12px; }
+.index-profile-copy b { max-width:62px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:12px; }
 .index-profile-copy small { margin-top:1px;color:#a6a8ae;font-size:10px; }
 .profile-main { padding-bottom:32px; }
 .profile-card { overflow:hidden;border:1px solid #414349;border-radius:8px;background:#232428; }

@@ -18,10 +18,12 @@
     <a class="side-link{% if request.endpoint == 'main.explore' %} active{% endif %}" href="{{ url_for('main.explore') }}"># explore</a>
     <a class="side-link" href="{{ url_for('main.index') }}"># following</a>
     <a class="side-link" href="{{ url_for('main.messages') }}">✉ direct messages</a>
-    <a class="index-profile" href="{{ url_for('main.user', username=current_user.username) }}" aria-label="Open {{ current_user.username }} profile">
-      <span class="profile-avatar-wrap"><img src="{{ current_user.avatar(48) }}" alt=""><i></i></span>
-      <span class="index-profile-copy"><b>{{ current_user.username }}</b><small>Online</small></span>
-    </a>
+    <div class="index-profile">
+      <a class="profile-link" href="{{ url_for('main.user', username=current_user.username) }}" aria-label="Open {{ current_user.username }} profile">
+        <span class="profile-avatar-wrap"><img src="{{ current_user.avatar(48) }}" alt=""><i></i></span>
+        <span class="index-profile-copy"><b>{{ current_user.username }}</b><small>Online</small></span>
+      </a>
+    </div>
   </aside>
   <main class="feed-main">
     <header class="feed-header">
@@ -32,6 +34,7 @@
         {{ 'Recent posts from everyone' if request.endpoint == 'main.explore' else 'Posts from people you follow' }}
       </span>
       <a href="{{ url_for('main.explore') }}">Explore</a>
+      <a href="{{ url_for('auth.logout') }}">Logout</a>
     </header>
     {% if form %}<form class="composer" id="composer" method="post" action="{{ url_for('main.index') }}">
       {{ form.hidden_tag() }}
