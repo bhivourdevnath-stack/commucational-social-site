@@ -110,18 +110,37 @@ def messages():
     current_user.last_message_read_time = datetime.now(timezone.utc)
     current_user.add_notification('unread_message_count', 0)
     db.session.commit()
-    page = request.args.get('page', 1, type=int)
-    query = current_user.messages_received.select().order_by(
-        Message.timestamp.desc())
-    message_page = db.paginate(
-        query, page=page, per_page=current_app.config['POSTS_PER_PAGE'],
-        error_out=False)
-    next_url = url_for('main.messages', page=message_page.next_num) \
-        if message_page.has_next else None
-    prev_url = url_for('main.messages', page=message_page.prev_num) \
-        if message_page.has_prev else None
-    return render_template('messages.html', messages=message_page.items,
-                           next_url=next_url, prev_url=prev_url)
+    conversations = db.session.scalars(
+        sa.select(User).where(User.id.in_(sa.select(Message.sender_id).where(
+            Message.recipient_id == current_user.id).union(
+            sa.select(Message.recipient_id).where(
+                Message.sender_id == current_user.id))))
+    ).all()
+    return render_template('messages.html', conversations=conversations)
+
+
+@bp.route('/messages/<username>', methods=['GET', 'POST'])
+@login_required
+def conversation(username):
+    recipient = db.first_or_404(sa.select(User).where(User.username == username))
+    form = MessageForm()
+    if form.validate_on_submit():
+        message = Message(author=current_user, recipient=recipient,
+                          body=form.message.data)
+        db.session.add(message)
+        recipient.add_notification('unread_message_count', recipient.unread_message_count() + 1)
+        db.session.commit()
+        return redirect(url_for('main.conversation', username=username))
+    query = sa.select(Message).where(sa.or_(
+        sa.and_(Message.sender_id == current_user.id, Message.recipient_id == recipient.id),
+        sa.and_(Message.sender_id == recipient.id, Message.recipient_id == current_user.id)
+    )).order_by(Message.timestamp.asc())
+    conversation_messages = db.session.scalars(query).all()
+    current_user.last_message_read_time = datetime.now(timezone.utc)
+    current_user.add_notification('unread_message_count', 0)
+    db.session.commit()
+    return render_template('conversation.html', recipient=recipient,
+                           messages=conversation_messages, form=form)
 
 
 @bp.route('/notifications')

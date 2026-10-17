@@ -1,26 +1,31 @@
 {% extends "base.html" %}
-{% import 'bootstrap_wtf.html' as wtf %}
-
+{% block body_class %}bialk-app{% endblock %}
 {% block content %}
-    <h1>Hi, {{ current_user.username }}!</h1>
-    {% if form %}
-    {{ wtf.quick_form(form) }}
-    {% endif %}
-    {% for post in posts %}
-        {% include '_post.html' %}
-    {% endfor %}
-    <nav aria-label="Post navigation">
-        <ul class="pagination">
-            <li class="page-item{% if not prev_url %} disabled{% endif %}">
-                <a class="page-link" href="{{ prev_url }}">
-                    <span aria-hidden="true">&larr;</span> Newer posts
-                </a>
-            </li>
-            <li class="page-item{% if not next_url %} disabled{% endif %}">
-                <a class="page-link" href="{{ next_url }}">
-                    Older posts <span aria-hidden="true">&rarr;</span>
-                </a>
-            </li>
-        </ul>
-    </nav>
+<div class="bialk-shell">
+  <aside class="side-rail" aria-label="Main navigation">
+    <a class="rail-brand" href="{{ url_for('main.index') }}">B</a>
+    <a class="rail-avatar" href="{{ url_for('main.user', username=current_user.username) }}">{{ current_user.username[:2]|title }}</a>
+    <a class="rail-avatar" href="{{ url_for('main.messages') }}" title="Messages">✉</a>
+    <a class="rail-add" href="#composer" aria-label="Write a post">+</a>
+  </aside>
+  <aside class="feed-sidebar">
+    <a class="brand-word" href="{{ url_for('main.index') }}">Bialk</a>
+    <p class="side-label">FEEDS</p>
+    <a class="side-link{% if request.endpoint == 'main.index' %} active{% endif %}" href="{{ url_for('main.index') }}"># home</a>
+    <a class="side-link{% if request.endpoint == 'main.explore' %} active{% endif %}" href="{{ url_for('main.explore') }}"># explore</a>
+    <a class="side-link" href="{{ url_for('main.index') }}"># following</a>
+    <a class="side-link" href="{{ url_for('main.messages') }}">✉ direct messages</a>
+    <a class="index-profile" href="{{ url_for('main.user', username=current_user.username) }}" aria-label="Open {{ current_user.username }} profile">
+      <span class="profile-avatar-wrap"><img src="{{ current_user.avatar(48) }}" alt=""><i></i></span>
+      <span class="index-profile-copy"><b>{{ current_user.username }}</b><small>Online</small></span>
+    </a>
+  </aside>
+  <main class="feed-main">
+    <header class="feed-header"><strong># {{ 'explore' if request.endpoint == 'main.explore' else 'home' }}</strong><span>{{ 'Recent posts from everyone' if request.endpoint == 'main.explore' else 'Posts from people you follow' }}</span><a href="{{ url_for('main.explore') }}">Explore</a></header>
+    {% if form %}<form class="composer" id="composer" method="post" action="{{ url_for('main.index') }}">{{ form.hidden_tag() }}{{ form.post(class='composer-input', placeholder='What’s happening?', rows=2, maxlength=140) }}<div class="composer-actions"><span>Posting to <b># home</b></span>{{ form.submit(class='send-button', value='Post') }}</div></form>{% endif %}
+    <section class="post-list">{% for post in posts %}{% include '_post.html' %}{% else %}<div class="empty-state">No posts yet. Follow people or share your first post.</div>{% endfor %}</section>
+    <nav class="feed-pagination"><a href="{{ prev_url or '#' }}" {% if not prev_url %}aria-disabled="true"{% endif %}>← Newer</a><a href="{{ next_url or '#' }}" {% if not next_url %}aria-disabled="true"{% endif %}>Older →</a></nav>
+  </main>
+  <aside class="right-sidebar"><div class="online-heading">ONLINE —</div><a class="online-user" href="{{ url_for('main.user', username=current_user.username) }}"><span class="avatar avatar-you">{{ current_user.username[:1]|upper }}</span>{{ current_user.username }}</a><a class="right-message-link" href="{{ url_for('main.messages') }}">Open direct messages</a></aside>
+</div>
 {% endblock %}

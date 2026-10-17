@@ -1,0 +1,69 @@
+{% extends "base.html" %}
+{% block body_class %}
+bialk-app
+{% endblock %}
+{% block content %}<div class="bialk-shell">
+  <aside class="side-rail"><a class="rail-brand" href="{{ url_for('main.index') }}">B</a>
+    <a class="rail-avatar" href="{{ url_for('main.messages') }}">✉</a>
+    <div class="rail-user"><span class="avatar avatar-you">{{ current_user.username[:1]|upper }}</span>
+      <span>
+        <b>{{ current_user.username }}</b>
+        <small>Online</small>
+      </span>
+    </div>
+  </aside>
+  <aside class="feed-sidebar">
+    <a class="brand-word" href="{{ url_for('main.index') }}">
+      Bialk
+    </a>
+    <p class="side-label">DIRECT MESSAGES</p>
+    <a class="side-link" href="{{ url_for('main.messages') }}">
+      ← All conversations
+    </a><a class="side-link active" href="#">{{ recipient.username }}</a>
+  </aside>
+  <main class="feed-main chat-main">
+    <header class="feed-header">
+      <strong>
+        {{ recipient.username }}
+      </strong>
+      <span>
+        Direct conversation
+      </span>
+    </header><section class="chat-thread" id="chat-thread">
+      {% for message in messages %}
+      <article class="chat-bubble{% if message.author_id == current_user.id %} own-message{% endif %}">
+        <div class="chat-meta">
+          {{ message.author.username }} · {{ moment(message.timestamp).fromNow() }}
+        </div>
+        <p>
+          {{ message.body }}
+        </p>
+      </article>
+      {% else %}
+      <div class="empty-state">
+        Start a conversation with {{ recipient.username }}.
+      </div>
+      {% endfor %}
+    </section>
+  <form class="composer chat-composer" method="post">
+    {{ form.hidden_tag() }}{{ form.message(class='composer-input', placeholder='Write a message…', rows=2, maxlength=140) }}
+    <div class="composer-actions">
+      <span>
+        Message to 
+        <b>{{ recipient.username }}</b>
+      </span>{{ form.submit(class='send-button', value='Send') }}</div>
+    </form>
+  </main>
+  <aside class="right-sidebar">
+    <div class="online-heading">PROFILE</div>
+    <span class="avatar avatar-you profile-avatar">
+      {{ recipient.username[:1]|upper }}
+    </span>
+    <a class="online-user" href="{{ url_for('main.user', username=recipient.username) }}">
+      {{ recipient.username }}
+    </a>
+  </aside>
+</div>{% endblock %}
+{% block scripts %}
+<script>const thread=document.getElementById('chat-thread');if(thread)thread.scrollTop=thread.scrollHeight;</script>
+{% endblock %}

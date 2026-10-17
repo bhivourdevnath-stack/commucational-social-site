@@ -1,29 +1,13 @@
 {% extends "base.html" %}
-
-{% block content %}
-    <h1>Sign In</h1>
-    <form action="" method="post" novalidate>
-        {{ form.hidden_tag() }}
-        <p>
-            {{ form.username.label }}<br>
-            {{ form.username(size=32) }}<br>
-            {% for error in form.username.errors %}
-            <span style="color: rgb(206, 91, 91);">[{{ error }}]</span>
-            {% endfor %}
-        </p>
-        <p>
-            {{ form.password.label }}<br>
-            {{ form.password(size=32) }}<br>
-            {% for error in form.password.errors %}
-            <span style="color: rgb(213, 39, 39);">[{{ error }}]</span>
-            {% endfor %}
-        </p>
-        <p>{{ form.remember_me() }} {{ form.remember_me.label }}</p>
-        <p>{{ form.submit() }}</p>
-    </form>
-    <p>New User? <a href="{{ url_for('auth.register') }}">Click to Register!</a></p>
-    <p>
-        Forgot Your Password?
-        <a href="{{ url_for('auth.reset_password_request') }}">Click to Reset It</a>
-    </p>
-{% endblock %}
+{% block body_class %}auth-page{% endblock %}
+{% block content %}<main class="login-screen"><section class="login-card">
+  <div class="login-brand-mark">B</div><h1>Welcome back!</h1><p class="login-subtitle">We’re so excited to see you again!</p>
+  <form action="" method="post" novalidate>{{ form.hidden_tag() }}
+    <label class="discord-label" for="{{ form.username.id }}">{{ form.username.label.text }} <span>*</span></label>{{ form.username(class='discord-input', size=32, autocomplete='username') }}{% for error in form.username.errors %}<small class="form-error">{{ error }}</small>{% endfor %}
+    <label class="discord-label" for="{{ form.password.id }}">{{ form.password.label.text }} <span>*</span></label>{{ form.password(class='discord-input', size=32, autocomplete='current-password') }}{% for error in form.password.errors %}<small class="form-error">{{ error }}</small>{% endfor %}
+    <label class="remember-row">{{ form.remember_me() }} <span>{{ form.remember_me.label.text }}</span></label>
+    {{ form.submit(class='discord-button login-submit', value='Log In') }}
+  </form>
+  <p class="login-footnote">New to Bialk? <a href="{{ url_for('auth.register') }}">Create an account</a></p>
+  <a class="forgot-link" href="{{ url_for('auth.reset_password_request') }}">Forgot your password?</a>
+</section></main>{% endblock %}

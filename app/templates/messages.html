@@ -1,21 +1,8 @@
 {% extends "base.html" %}
-{% block content %}
-    <h1>{{ _('Messages') }}</h1>
-    {% for post in messages %}
-        {% include '_post.html' %}
-    {% endfor %}
-    <nav aria-label="Message navigation">
-        <ul class="pagination">
-            <li class="page-item{% if not prev_url %} disabled{% endif %}">
-                <a class="page-link" href="{{ prev_url or '#' }}">
-                    <span aria-hidden="true">&larr;</span> {{ _('Newer messages') }}
-                </a>
-            </li>
-            <li class="page-item{% if not next_url %} disabled{% endif %}">
-                <a class="page-link" href="{{ next_url or '#' }}">
-                    {{ _('Older messages') }} <span aria-hidden="true">&rarr;</span>
-                </a>
-            </li>
-        </ul>
-    </nav>
-{% endblock %}
+{% block body_class %}bialk-app{% endblock %}
+{% block content %}<div class="bialk-shell">
+  <aside class="side-rail"><a class="rail-brand" href="{{ url_for('main.index') }}">B</a><a class="rail-avatar" href="{{ url_for('main.index') }}">#</a><div class="rail-user"><span class="avatar avatar-you">{{ current_user.username[:1]|upper }}</span><span><b>{{ current_user.username }}</b><small>Online</small></span></div></aside>
+  <aside class="feed-sidebar"><a class="brand-word" href="{{ url_for('main.index') }}">Bialk</a><p class="side-label">MESSAGES</p><a class="side-link" href="{{ url_for('main.index') }}">← Back to home</a>{% for person in conversations %}<a class="side-link" href="{{ url_for('main.conversation', username=person.username) }}">{{ person.username }}</a>{% endfor %}</aside>
+  <main class="feed-main"><header class="feed-header"><strong>Direct messages</strong><span>Your conversations</span></header>{% if conversations %}<div class="conversation-list">{% for person in conversations %}<a class="conversation-row" href="{{ url_for('main.conversation', username=person.username) }}"><span class="avatar avatar-you">{{ person.username[:1]|upper }}</span><span><b>{{ person.username }}</b><small>Open conversation</small></span><span class="conversation-arrow">→</span></a>{% endfor %}</div>{% else %}<div class="empty-state">No conversations yet. Visit a profile and choose Message to start one.</div>{% endif %}</main>
+  <aside class="right-sidebar"><div class="online-heading">DIRECT MESSAGES</div><p>Choose a conversation or start one from a user profile.</p></aside>
+</div>{% endblock %}
