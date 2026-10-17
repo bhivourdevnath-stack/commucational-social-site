@@ -5,12 +5,7 @@ bialk-app
 {% block content %}<div class="bialk-shell">
   <aside class="side-rail"><a class="rail-brand" href="{{ url_for('main.index') }}">B</a>
     <a class="rail-avatar" href="{{ url_for('main.messages') }}">✉</a>
-    <div class="rail-user"><span class="avatar avatar-you">{{ current_user.username[:1]|upper }}</span>
-      <span>
-        <b>{{ current_user.username }}</b>
-        <small>Online</small>
-      </span>
-    </div>
+
   </aside>
   <aside class="feed-sidebar">
     <a class="brand-word" href="{{ url_for('main.index') }}">
