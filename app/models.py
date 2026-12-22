@@ -295,9 +295,12 @@ db.event.listen(db.session, 'after_commit', SearchableMixin.after_commit)
 
 
 class Post(SearchableMixin, db.Model):
-    __searchable__ = ['body']
+    __searchable__ = ['title', 'body']
     id: so.Mapped[int] = so.mapped_column(primary_key=True)
-    body: so.Mapped[str] = so.mapped_column(sa.String(120))
+    title: so.Mapped[Optional[str]] = so.mapped_column(sa.String(300))
+    body: so.Mapped[str] = so.mapped_column(sa.Text)
+    media_path: so.Mapped[Optional[str]] = so.mapped_column(sa.String(255))
+    media_type: so.Mapped[Optional[str]] = so.mapped_column(sa.String(10))
     timestamp: so.Mapped[datetime] = so.mapped_column(
         index=True, default=lambda: datetime.now(timezone.utc))
     user_id: so.Mapped[User] = so.mapped_column(sa.ForeignKey(User.id), index=True)

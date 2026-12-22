@@ -8,12 +8,25 @@
       <span>· {{ moment(post.timestamp).fromNow() }}</span>
       <a class="post-profile" href="{{ url_for('main.user', username=post.author.username) }}">View profile</a>
     </div>
-  <p class="post-body">{{ post.body }}</p>
+  {% if post.title %}<h2 class="post-title">{{ post.title }}</h2>{% endif %}
+  {% if post.body %}<div class="post-body">{{ post.body|markdown }}</div>{% endif %}
+  {% if post.media_path %}
+  <div class="post-media">
+    {% if post.media_type == 'video' %}
+    <video src="{{ url_for('static', filename=post.media_path) }}" controls preload="metadata"></video>
+    {% else %}
+    <img src="{{ url_for('static', filename=post.media_path) }}" alt="Post attachment" loading="lazy">
+    {% endif %}
+  </div>
+  {% endif %}
   {% if post.language and post.language != g.locale %}
   <a href="#" class="translate-link" data-post-id="{{ post.id }}" data-translate-url="{{ url_for('main.translate_post') }}" onclick="translatePost(event, this)">
     {{ _('Translate') }}</a>{% endif %}
   <div class="post-actions">
-    {% if post.author_id != current_user.id %}
+    {% if post.user_id == current_user.id %}
+    <a href="{{ url_for('main.edit_post', post_id=post.id) }}">Edit post</a>
+    {% endif %}
+    {% if post.user_id != current_user.id %}
     <a href="{{ url_for('main.conversation', username=post.author.username) }}">Message</a>
     {% endif %}
     <a href="{{ url_for('main.user', username=post.author.username) }}">Profile</a>

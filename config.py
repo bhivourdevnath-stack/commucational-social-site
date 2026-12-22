@@ -19,6 +19,8 @@ class Config:
     MAIL_PASSWORD = os.environ.get('MAIL_PASSWORD')
     ADMINS = ['bhivourdevnath@gmail.com']
     POSTS_PER_PAGE = 10
+    MAX_CONTENT_LENGTH = 32 * 1024 * 1024
+    UPLOAD_FOLDER = os.path.join(basedir, 'app', 'static', 'uploads')
     LANGUAGES = ['en', 'es']
     ELASTICSEARCH_URL = os.environ.get('ELASTICSEARCH_URL')
     REDIS_URL = os.environ.get('REDIS_URL') or 'redis://'

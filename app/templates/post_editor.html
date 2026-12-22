@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block body_class %}bialk-app{% endblock %}
+{% block content %}
+<div class="bialk-shell editor-shell">
+  <aside class="side-rail" aria-label="Main navigation">
+    <a class="rail-brand" href="{{ url_for('main.index') }}">B</a>
+    <a class="rail-avatar" href="{{ url_for('main.user', username=current_user.username) }}">{{ current_user.username[:2]|title }}</a>
+    <a class="rail-add" href="{{ url_for('main.index') }}" aria-label="Back to feed">←</a>
+  </aside>
+  <main class="feed-main post-editor-main">
+    <header class="feed-header">
+      <strong>Edit post</strong>
+      <a href="{{ url_for('main.user', username=current_user.username) }}">Cancel</a>
+    </header>
+    {% include '_post_composer.html' %}
+  </main>
+  <aside class="right-sidebar">
+    <div class="online-heading">POST EDITOR</div>
+    <p>Format your post with Markdown, or attach a photo or video.</p>
+  </aside>
+</div>
+{% endblock %}

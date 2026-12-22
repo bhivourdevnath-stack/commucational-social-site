@@ -1,10 +1,12 @@
 from datetime import datetime, timezone
-from urllib.parse import urlsplit
+import os
+from uuid import uuid4
 import sqlalchemy as sa
-from flask import current_app, flash, g, redirect, render_template, request, url_for
+from flask import abort, current_app, flash, g, redirect, render_template, request, url_for
 from flask_babel import get_locale
 from flask_login import current_user, login_required, login_user, logout_user
 from langdetect import detect, LangDetectException
+from werkzeug.datastructures import FileStorage
 from app import db
 from app.models import Message, Notification, Post, User
 from app.main import bp
@@ -12,29 +14,139 @@ from app.main.forms import EditProfileForm, EmptyForm, MessageForm, PostForm, Se
 from app.translate import translate
 
 
+IMAGE_EXTENSIONS = {'.gif', '.jpeg', '.jpg', '.png', '.webp'}
+VIDEO_EXTENSIONS = {'.mov', '.mp4', '.webm'}
+MAX_IMAGE_SIZE = 10_000_000
+MAX_VIDEO_SIZE = 30_000_000
+
+
+def save_post_media(upload):
+    if not upload or not upload.filename:
+        return None, None
+
+    extension = os.path.splitext(upload.filename)[1].lower()
+    if extension in IMAGE_EXTENSIONS:
+        media_type = 'image'
+        max_size = MAX_IMAGE_SIZE
+    elif extension in VIDEO_EXTENSIONS:
+        media_type = 'video'
+        max_size = MAX_VIDEO_SIZE
+    else:
+        raise ValueError('Choose a JPG, PNG, GIF, or WebP image, or an MP4, WebM, or MOV video.')
+
+    upload.stream.seek(0, os.SEEK_END)
+    size = upload.stream.tell()
+    upload.stream.seek(0)
+    if size > max_size:
+        if media_type == 'video':
+            raise ValueError('Videos must be 30 MB or smaller.')
+        raise ValueError('Images must be 10 MB or smaller.')
+
+    filename = f'{uuid4().hex}{extension}'
+    os.makedirs(current_app.config['UPLOAD_FOLDER'], exist_ok=True)
+    upload.save(os.path.join(current_app.config['UPLOAD_FOLDER'], filename))
+    return f'uploads/{filename}', media_type
+
+
+def delete_post_media(media_path):
+    if not media_path:
+        return
+    media_file = os.path.join(current_app.static_folder, media_path)
+    if os.path.isfile(media_file):
+        os.remove(media_file)
+
+
+def _publish_post(form, feed_endpoint):
+    try:
+        media_path, media_type = save_post_media(request.files.get('media'))
+    except ValueError as error:
+        flash(str(error))
+        return redirect(url_for(feed_endpoint))
+    try:
+        language = detect(f'{form.title.data} {form.post.data}')
+    except LangDetectException:
+        language = None
+    post = Post(title=form.title.data, body=form.post.data, author=current_user,
+                language=language, media_path=media_path, media_type=media_type)
+    db.session.add(post)
+    db.session.commit()
+    flash('Your post is now live!')
+    return redirect(url_for(feed_endpoint))
+
 
 @bp.route('/', methods=['GET', 'POST'])
-
 @bp.route('/index', methods=['GET', 'POST'])
+@bp.route('/following', methods=['GET', 'POST'], endpoint='following')
 @login_required
 def index():
+    feed_endpoint = 'main.following' if request.endpoint == 'main.following' else 'main.index'
     form = PostForm()
     if form.validate_on_submit():
-        try:
-            language = detect(form.post.data)
-        except LangDetectException:
-            language = None
-        post = Post(body=form.post.data, author=current_user, language=language)
-        db.session.add(post)
-        db.session.commit()
-        flash('Your post is now live!')
-        return redirect(url_for('main.index'))
+        return _publish_post(form, feed_endpoint)
     page = request.args.get('page', 1, type=int)
     query = current_user.following_posts()
     posts = db.paginate(query, page=page, per_page=current_app.config['POSTS_PER_PAGE'], error_out=False)
-    next_url = url_for('main.index', page=posts.next_num) if posts.has_next else None
-    prev_url = url_for('main.index', page=posts.prev_num) if posts.has_prev else None
-    return render_template('index.html', title='Home', user=current_user, form=form, posts=posts.items, next_url=next_url, prev_url=prev_url)
+    next_url = url_for(feed_endpoint, page=posts.next_num) if posts.has_next else None
+    prev_url = url_for(feed_endpoint, page=posts.prev_num) if posts.has_prev else None
+    following_feed = feed_endpoint == 'main.following'
+    return render_template(
+        'index.html', title='Following' if following_feed else 'Home',
+        user=current_user, form=form, form_action=url_for(feed_endpoint),
+        posts=posts.items, next_url=next_url, prev_url=prev_url,
+    )
+
+
+@bp.route('/post/<int:post_id>/edit', methods=['GET', 'POST'])
+@login_required
+def edit_post(post_id):
+    post = db.get_or_404(Post, post_id)
+    if post.user_id != current_user.id:
+        abort(403)
+
+    form = PostForm()
+    if request.method == 'GET':
+        form.title.data = post.title or ''
+        form.post.data = post.body
+
+    if form.validate_on_submit():
+        uploaded_media = request.files.get('media')
+        try:
+            if uploaded_media and uploaded_media.filename:
+                media_path, media_type = save_post_media(uploaded_media)
+            elif request.form.get('remove_media'):
+                media_path, media_type = None, None
+            else:
+                media_path, media_type = post.media_path, post.media_type
+        except ValueError as error:
+            flash(str(error))
+            return redirect(url_for('main.edit_post', post_id=post.id))
+
+        old_media_path = post.media_path
+        post.title = form.title.data
+        post.body = form.post.data
+        post.media_path = media_path
+        post.media_type = media_type
+        try:
+            post.language = detect(f'{form.title.data} {form.post.data}')
+        except LangDetectException:
+            post.language = None
+        db.session.commit()
+        if old_media_path != media_path:
+            delete_post_media(old_media_path)
+        flash('Your post has been updated.')
+        return redirect(url_for('main.user', username=current_user.username))
+
+    return render_template(
+        'post_editor.html', title='Edit post', form=form, post=post,
+        form_action=url_for('main.edit_post', post_id=post.id),
+        submit_label='Save changes',
+    )
+
+
+@bp.app_errorhandler(413)
+def request_entity_too_large(error):
+    flash('The uploaded file is too large. Videos must be 30 MB or smaller.')
+    return redirect(url_for('main.index'))
 
 
 
@@ -213,15 +325,22 @@ def follow(username):
 
 
 
-@bp.route('/explore')
+@bp.route('/explore', methods=['GET', 'POST'])
 @login_required
 def explore():
+    form = PostForm()
+    if form.validate_on_submit():
+        return _publish_post(form, 'main.explore')
     page = request.args.get('page', 1, type=int)
     query = sa.select(Post).order_by(Post.timestamp.desc())
     posts = db.paginate(query, page=page, per_page=current_app.config['POSTS_PER_PAGE'], error_out=False)
     next_url = url_for('main.explore', page=posts.next_num) if posts.has_next else None
     prev_url = url_for('main.explore', page=posts.prev_num) if posts.has_prev else None
-    return render_template('index.html', title='Explore', user=current_user, posts=posts.items, next_url=next_url, prev_url=prev_url)
+    return render_template(
+        'index.html', title='Explore', user=current_user, form=form,
+        form_action=url_for('main.explore'), posts=posts.items,
+        next_url=next_url, prev_url=prev_url,
+    )
 
 
 @bp.route('/search')

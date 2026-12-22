@@ -1,0 +1,116 @@
+<form class="composer post-composer" id="composer" method="post" action="{{ form_action }}" enctype="multipart/form-data">
+  {{ form.hidden_tag() }}
+  <div class="composer-community">Posting to <b># home</b></div>
+  {{ form.title(class='composer-title', placeholder='Title', maxlength=300, required=true, aria_label='Post title') }}
+  {% for error in form.title.errors %}<span class="composer-error">{{ error }}</span>{% endfor %}
+  <div class="markdown-editor">
+    <div class="markdown-toolbar" role="toolbar" aria-label="Text formatting">
+      <button type="button" data-wrap="**" title="Bold"><strong>B</strong></button>
+      <button type="button" data-wrap="*" title="Italic"><em>I</em></button>
+      <button type="button" data-wrap="~~" title="Strikethrough"><s>S</s></button>
+      <button type="button" data-prefix="## " title="Heading">H</button>
+      <button type="button" data-prefix="> " title="Quote">❞</button>
+      <button type="button" data-wrap="`" title="Inline code">&lt;/&gt;</button>
+      <button type="button" data-prefix="- " title="Bulleted list">☷</button>
+      <button type="button" data-prefix="1. " title="Numbered list">1.</button>
+      <button type="button" data-link="true" title="Insert link">↗</button>
+    </div>
+    {{ form.post(class='composer-input', placeholder='Body text (optional) — Markdown is supported', rows=8, maxlength=10000, aria_label='Post body in Markdown') }}
+    {% for error in form.post.errors %}<span class="composer-error">{{ error }}</span>{% endfor %}
+    <div class="markdown-help">Markdown supported: **bold**, *italic*, lists, quotes, links, code, tables, and more.</div>
+  </div>
+  {% if post and post.media_path %}
+  <div class="current-media">
+    <span>Current attachment</span>
+    {% if post.media_type == 'video' %}
+    <video src="{{ url_for('static', filename=post.media_path) }}" controls preload="metadata"></video>
+    {% else %}
+    <img src="{{ url_for('static', filename=post.media_path) }}" alt="Current post attachment">
+    {% endif %}
+    <label><input type="checkbox" name="remove_media" value="1"> Remove attachment</label>
+  </div>
+  {% endif %}
+  <div class="media-picker">
+    <label class="media-button" for="post-media">＋ Add image or video</label>
+    <input class="media-input" id="post-media" type="file" name="media" accept="image/jpeg,image/png,image/gif,image/webp,video/mp4,video/webm,video/quicktime">
+    <span class="media-limit">Images up to 10 MB · videos up to 30 MB</span>
+    <div class="media-preview" id="media-preview" hidden></div>
+  </div>
+  <div class="composer-actions">
+    <span>{% if submit_label == 'Post' %}Your post will appear in the feed.{% else %}Update your post{% endif %}</span>
+    {{ form.submit(class='send-button', value=submit_label) }}
+  </div>
+</form>
+<script>
+  (() => {
+    const composer = document.getElementById('composer');
+    if (!composer) return;
+    const body = composer.querySelector('.composer-input');
+    const mediaInput = composer.querySelector('.media-input');
+    const preview = composer.querySelector('.media-preview');
+    const button = composer.querySelector('.send-button');
+    let previewUrl;
+
+    composer.querySelectorAll('[data-wrap], [data-prefix], [data-link]').forEach((control) => {
+      control.addEventListener('click', () => {
+        const start = body.selectionStart;
+        const end = body.selectionEnd;
+        const selected = body.value.slice(start, end);
+        let before = control.dataset.wrap || '';
+        let after = before;
+        let replacement;
+        if (control.dataset.link) {
+          const url = window.prompt('Enter a link URL');
+          if (!url) return;
+          before = '[';
+          after = `](${url})`;
+          replacement = selected || 'link text';
+        } else if (control.dataset.prefix) {
+          const lineStart = body.value.lastIndexOf('\n', start - 1) + 1;
+          body.setRangeText(control.dataset.prefix, lineStart, lineStart, 'end');
+          body.focus();
+          return;
+        } else {
+          replacement = selected || 'text';
+        }
+        body.setRangeText(`${before}${replacement}${after}`, start, end, 'select');
+        body.focus();
+      });
+    });
+
+    mediaInput.addEventListener('change', () => {
+      const file = mediaInput.files[0];
+      preview.replaceChildren();
+      preview.hidden = true;
+      if (previewUrl) URL.revokeObjectURL(previewUrl);
+      if (!file) return;
+      const isVideo = file.type.startsWith('video/') || /\.(mp4|webm|mov)$/i.test(file.name);
+      const maxSize = (isVideo ? 30 : 10) * 1000 * 1000;
+      if (file.size > maxSize) {
+        window.alert(isVideo ? 'Videos must be 30 MB or smaller.' : 'Images must be 10 MB or smaller.');
+        mediaInput.value = '';
+        return;
+      }
+      previewUrl = URL.createObjectURL(file);
+      const media = document.createElement(isVideo ? 'video' : 'img');
+      media.src = previewUrl;
+      if (isVideo) {
+        media.controls = true;
+        media.preload = 'metadata';
+      } else {
+        media.alt = 'Selected image preview';
+      }
+      preview.append(media);
+      preview.hidden = false;
+    });
+
+    composer.addEventListener('submit', (event) => {
+      const file = mediaInput.files[0];
+      if (file && file.size > 30_000_000) {
+        event.preventDefault();
+        window.alert('Videos must be 30 MB or smaller.');
+      }
+      button.disabled = event.defaultPrevented;
+    });
+  })();
+</script>

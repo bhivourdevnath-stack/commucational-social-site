@@ -30,7 +30,8 @@ class EmptyForm(FlaskForm):
 
 
 class PostForm(FlaskForm):
-    post = TextAreaField('Say something', validators=[DataRequired(), Length(min=1, max=140)])
+    title = StringField('Title', validators=[DataRequired(), Length(max=300)])
+    post = TextAreaField('Body', validators=[Length(max=10000)])
     submit = SubmitField('Submit')
 
 

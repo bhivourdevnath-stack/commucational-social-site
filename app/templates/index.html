@@ -8,15 +8,16 @@
       {{ current_user.username[:2]|title }}
     </a>
     <a class="rail-avatar" href="{{ url_for('main.messages') }}" title="Messages">✉</a>
-    <a class="rail-add" href="#composer" aria-label="Write a post">+</a>
+    <button class="rail-add" type="button" data-open-composer aria-label="Write a post">+</button>
 
   </aside>
   <aside class="feed-sidebar">
     <a class="brand-word" href="{{ url_for('main.index') }}">Bialk</a>
     <p class="side-label">FEEDS</p>
+    <button class="side-post-button" type="button" data-open-composer>Post</button>
     <a class="side-link{% if request.endpoint == 'main.index' %} active{% endif %}" href="{{ url_for('main.index') }}"># home</a>
     <a class="side-link{% if request.endpoint == 'main.explore' %} active{% endif %}" href="{{ url_for('main.explore') }}"># explore</a>
-    <a class="side-link" href="{{ url_for('main.index') }}"># following</a>
+    <a class="side-link{% if request.endpoint == 'main.following' %} active{% endif %}" href="{{ url_for('main.following') }}"># following</a>
     <a class="side-link" href="{{ url_for('main.messages') }}">✉ direct messages</a>
     <div class="index-profile">
       <a class="profile-link" href="{{ url_for('main.user', username=current_user.username) }}" aria-label="Open {{ current_user.username }} profile">
@@ -25,10 +26,10 @@
       </a>
     </div>
   </aside>
-  <main class="feed-main">
+  <main class="feed-main feed-home">
     <header class="feed-header">
       <strong>
-        # {{ 'explore' if request.endpoint == 'main.explore' else 'home' }}
+        # {{ 'explore' if request.endpoint == 'main.explore' else 'following' if request.endpoint == 'main.following' else 'home' }}
       </strong>
       <span>
         {{ 'Recent posts from everyone' if request.endpoint == 'main.explore' else 'Posts from people you follow' }}
@@ -36,16 +37,17 @@
       <a href="{{ url_for('main.explore') }}">Explore</a>
       <a href="{{ url_for('auth.logout') }}">Logout</a>
     </header>
-    {% if form %}<form class="composer" id="composer" method="post" action="{{ url_for('main.index') }}">
-      {{ form.hidden_tag() }}
-      {{ form.post(class='composer-input', placeholder='What’s happening?', rows=2, maxlength=140) }}
-      <div class="composer-actions">
-        <span>Posting to 
-          <b># home</b>
-        </span>
-        {{ form.submit(class='send-button', value='Post') }}
-      </div>
-    </form>
+    {% if form %}
+      {% set submit_label = 'Post' %}
+      {% set post = none %}
+      <dialog class="composer-dialog" id="post-dialog" aria-labelledby="composer-dialog-title"
+              data-open-on-load="{{ 'true' if form.errors else 'false' }}">
+        <div class="composer-dialog-header">
+          <h2 id="composer-dialog-title">Create a post</h2>
+          <button class="composer-close" type="button" data-close-composer aria-label="Close post composer">×</button>
+        </div>
+        {% include '_post_composer.html' %}
+      </dialog>
     {% endif %}
     <section class="post-list">
     {% for post in posts %}{% include '_post.html' %}{% else %}
@@ -76,4 +78,32 @@
       </a>
     </aside>
 </div>
+<script>
+  (() => {
+    const dialog = document.getElementById('post-dialog');
+    if (!dialog) return;
+    const openButtons = document.querySelectorAll('[data-open-composer]');
+    const closeButton = dialog.querySelector('[data-close-composer]');
+    const title = dialog.querySelector('.composer-title');
+
+    const openComposer = () => {
+      if (!dialog.open) dialog.showModal();
+      title.focus();
+    };
+    const closeComposer = () => {
+      if (dialog.open) dialog.close();
+    };
+
+    openButtons.forEach((button) => button.addEventListener('click', openComposer));
+    closeButton.addEventListener('click', closeComposer);
+    dialog.addEventListener('click', (event) => {
+      if (event.target === dialog) closeComposer();
+    });
+    dialog.addEventListener('close', () => {
+      openButtons[0]?.focus();
+    });
+
+    if (dialog.dataset.openOnLoad === 'true') openComposer();
+  })();
+</script>
 {% endblock %}

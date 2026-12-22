@@ -45,7 +45,10 @@ def export_posts(user_id):
             timestamp = post.timestamp
             if timestamp.tzinfo is None:
                 timestamp = timestamp.replace(tzinfo=timezone.utc)
-            data.append({'body': post.body,
+            data.append({'title': post.title,
+                         'body': post.body,
+                         'media_path': post.media_path,
+                         'media_type': post.media_type,
                          'timestamp': timestamp.isoformat().replace('+00:00', 'Z')})
             time.sleep(5)
             _set_task_progress(100 * i // total_posts)

@@ -13,6 +13,7 @@ from flask_migrate import Migrate
 from flask_moment import Moment
 from flask_sqlalchemy import SQLAlchemy
 from flask_babel import lazy_gettext as _l
+from app.markdown import render_markdown
 
 from config import Config
 
@@ -57,6 +58,7 @@ def create_app(config_class=Config):
     app.register_blueprint(cli_bp)
     from app.api import bp as api_bp
     app.register_blueprint(api_bp, url_prefix='/api')
+    app.jinja_env.filters['markdown'] = render_markdown
 
     if not app.config.get('MAIL_PASSWORD'):
         app.logger.warning(
