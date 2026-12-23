@@ -21,56 +21,6 @@ Bialk combines the simplicity of a microblog with practical community features:
 
 
 
-## Quick Start
-
-### Requirements
-
-- Windows 10/11
-- Python 3.13 or newer
-- A terminal
-- Optional: Redis and Elasticsearch for advanced background-task and search features
-
-### 1. Create an environment
-
-```powershell
-cd D:\bfile\microblog
-python -m venv .venv
-.venv\Scripts\activate
-```
-
-### 2. Install dependencies
-
-```powershell
-python -m pip install --upgrade pip
-python -m pip install -r requirements.txt
-```
-
-### 3. Initialize the database
-
-The included SQLite database can be used directly for a demo. For a fresh database:
-
-```powershell
-flask --app microblog.py db upgrade
-```
-
-### 4. Run Bialk
-
-```powershell
-flask --app microblog.py run --debug
-```
-
-Open <http://127.0.0.1:5000>.
-
-### 5. Try the main demo flow
-
-1. Register a new account.
-2. Open **Explore** and publish a post with text and optional media.
-3. Follow another account.
-4. Open **Following** to view posts from followed users.
-5. Open a profile to edit the bio or follow the user.
-6. Send a direct message and observe the unread-message badge.
-7. Search for posts or translate a post into another language.
-
 ## Key Features
 
 ### Social Feed
@@ -83,6 +33,8 @@ Open <http://127.0.0.1:5000>.
 - Profile popovers
 
 ### Posts
+
+<img width="800" height="440" alt="image" src="https://github.com/user-attachments/assets/5747e185-8c89-454e-ac24-63a0058caad3" />
 
 - Post title and body
 - Markdown rendering
