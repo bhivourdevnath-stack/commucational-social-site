@@ -1,12 +1,19 @@
-# Bialk
+# Bialk 
 
-**A modern social microblog built for meaningful conversations.**
+```( still building in progress )```
+
+**A modern social microblog built for gen-z conversations.**
 
 Bialk is a full-featured social networking web application where people can share short posts, upload images or videos, follow other users, discover new conversations, send direct messages, translate posts, and manage their profiles.
 
 The project uses a Flask-based server-side application and is designed to be easy to run, review, and judge in a local competition environment.
 
-## Why Bialk?
+
+
+
+<img src="pic\test_whole.gif"/>
+
+## Why the hack u will use Bialk ???????????????
 
 Bialk combines the simplicity of a microblog with practical community features:
 
@@ -21,9 +28,23 @@ Bialk combines the simplicity of a microblog with practical community features:
 
 
 
+``` 
+BTW im a dumb so i cant use algoritom for feed  
+tho, i will improve the backend server and frontend 
+```
+
+
+
+
+
 ## Key Features
 
-### Social Feed
+### Social Feed ( also need many fix )
+
+
+<img src="pic\Screenshot 2026-12-23 225319.png"/>
+
+<img src="pic\Screenshot 2026-12-24 151732.png" />
 
 - Home and Following feeds
 - Public Explore feed
@@ -32,9 +53,10 @@ Bialk combines the simplicity of a microblog with practical community features:
 - Follower and following counts
 - Profile popovers
 
-### Posts
+### Posts ( im still trying improve this ,,,,,)
 
-<img width="800" height="440" alt="image" src="https://github.com/user-attachments/assets/5747e185-8c89-454e-ac24-63a0058caad3" />
+
+<img width="800" height="440" alt="image" src="pic/download.gif" />
 
 - Post title and body
 - Markdown rendering
@@ -45,7 +67,10 @@ Bialk combines the simplicity of a microblog with practical community features:
 - Video limit: 30 MB
 - Edit and remove post media
 
-### Communication
+### Communication ( still a alpha ,,, version ) 
+
+
+<img src="pic\msg_test.gif"/>
 
 - Direct-message conversations
 - Unread-message notifications
@@ -53,6 +78,9 @@ Bialk combines the simplicity of a microblog with practical community features:
 - Email-based password reset
 
 ### Discovery and Accessibility
+
+<div align="center"><i>still in progress</i></div>
+
 
 - Full-text Elasticsearch search when configured
 - Automatic post-language detection
@@ -63,7 +91,7 @@ Bialk combines the simplicity of a microblog with practical community features:
 ### Account and API
 
 - Registration and login
-- Password hashing with Werkzeug
+- Password hashing with Werkzeug (need configuration)
 - Profile editing
 - REST-style user API
 - API bearer tokens
@@ -154,13 +182,6 @@ The application exposes JSON resources under `/api`.
 | `GET` | `/api/users/<id>/following` | List followed users |
 
 API resources use the same SQLAlchemy-backed data model as the web interface.
-
-## Evaluation Notes
-
-- The quickest way to evaluate the project is to register two accounts and try following, posting, media uploads, and direct messages.
-- Media uploaded during local testing is stored in `app/static/uploads/`.
-- Search and background-task demonstrations require the related external services.
-- The included `app.db` is suitable for a local demo; use database migrations when setting up a new environment.
 
 ## Future Improvements
 
