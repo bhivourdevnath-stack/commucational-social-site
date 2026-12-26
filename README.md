@@ -8,7 +8,7 @@ Bialk is a full-featured social networking web application where people can shar
 
 I am just being polite , actually people can post more then simple blog.
 
-The project uses a Flask-based server-side application and is designed to be easy to run, review, and judge in a local competition environment.
+The project uses a Flask-based server-side application and HTML-based interface and basic CSS styling
 
 
 
@@ -33,6 +33,7 @@ Bialk combines the simplicity of a microblog with practical community features:
 ``` 
 BTW im a dumb so i cant use algoritom for feed  
 tho, i will improve the backend server and frontend 
+and more thing
 ```
 
 
