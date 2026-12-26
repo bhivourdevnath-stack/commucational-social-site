@@ -5,7 +5,8 @@
 **A modern social microblog built for gen-z conversations.**
 
 Bialk is a full-featured social networking web application where people can share short posts, upload images or videos, follow other users, discover new conversations, send direct messages, translate posts, and manage their profiles.
-I am just being polite , actually people can post more the simple blog.
+
+I am just being polite , actually people can post more then simple blog.
 
 The project uses a Flask-based server-side application and is designed to be easy to run, review, and judge in a local competition environment.
 
