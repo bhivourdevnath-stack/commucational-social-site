@@ -1,10 +1,11 @@
-# Bialk 
+# <a href="https://git.io/typing-svg"><img src="https://readme-typing-svg.demolab.com?font=Pirata+One&size=70&pause=1000&color=F7F7F7&vCenter=true&width=435&height=100&lines=Bialk" alt="Typing SVG" /></a>
 
 ```( still building in progress )```
 
 **A modern social microblog built for gen-z conversations.**
 
 Bialk is a full-featured social networking web application where people can share short posts, upload images or videos, follow other users, discover new conversations, send direct messages, translate posts, and manage their profiles.
+I am just being polite , actually people can post more the simple blog.
 
 The project uses a Flask-based server-side application and is designed to be easy to run, review, and judge in a local competition environment.
 
@@ -13,7 +14,7 @@ The project uses a Flask-based server-side application and is designed to be eas
 
 <img src="pic\test_whole.gif"/>
 
-## Why the hack u will use Bialk ???????????????
+## Why the hack u will use Bialk ?
 
 Bialk combines the simplicity of a microblog with practical community features:
 
@@ -113,6 +114,65 @@ tho, i will improve the backend server and frontend
 | Internationalization | Flask-Babel |
 | API | Flask REST-style JSON endpoints |
 
+
+
+# U can skip from now, rest is boring stuff
+
+## Quick start
+
+### Prerequisites
+
+- Python 3.10 or newer
+- Windows PowerShell
+
+### Run locally
+
+1. Clone the repository and enter the project directory:
+
+```powershell
+git clone https://github.com/bhivourdevnath-stack/commucational-social-site.git
+cd commucational-social-site
+```
+
+2. Create and activate a virtual environment:
+
+```powershell
+python -m venv .venv
+.\.venv\Scripts\Activate.ps1
+```
+
+3. Install the dependencies:
+
+```powershell
+python -m pip install --upgrade pip
+python -m pip install -r requirements.txt
+```
+
+4. Initialize the database:
+
+```powershell
+flask db upgrade
+```
+
+5. Start the development server:
+
+```powershell
+flask run
+```
+
+Open `http://127.0.0.1:5000` in your browser.
+
+An optional `.env` file can be used to configure a secret key and integrations:
+
+```dotenv
+SECRET_KEY=replace-with-a-long-random-secret
+DATABASE_URL=sqlite:///app.db
+```
+
+Redis, Elasticsearch, SMTP mail, and LibreTranslate are optional for the core local experience.
+
+
+
 ## Project Structure
 
 ```text
@@ -193,6 +253,12 @@ API resources use the same SQLAlchemy-backed data model as the web interface.
 - Account privacy controls
 - Post reactions and expanded community discovery
 
+
+` Im being real , i will do those `
+
+
 ## License
 
-This project is provided for educational and competition purposes.
+This project is licensed under the [MIT License](LICENSE.md).
+
+
