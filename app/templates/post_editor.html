@@ -1,22 +1,54 @@
 {% extends "base.html" %}
-{% block body_class %}bialk-app{% endblock %}
+{% block body_class %}bialk-app bialk-feed-page{% endblock %}
 {% block content %}
-<div class="bialk-shell editor-shell">
+<div class="bialk-shell">
   <aside class="side-rail" aria-label="Main navigation">
     <a class="rail-brand" href="{{ url_for('main.index') }}">B</a>
-    <a class="rail-avatar" href="{{ url_for('main.user', username=current_user.username) }}">{{ current_user.username[:2]|title }}</a>
+    <a class="rail-avatar" href="{{ url_for('main.user', username=current_user.username) }}">
+      {{ current_user.username[:2]|title }}
+    </a>
+    <a class="rail-avatar" href="{{ url_for('main.messages') }}" title="Messages">✉</a>
     <a class="rail-add" href="{{ url_for('main.index') }}" aria-label="Back to feed">←</a>
   </aside>
-  <main class="feed-main post-editor-main">
+  <aside class="feed-sidebar">
+    <a class="brand-word" href="{{ url_for('main.index') }}">Bialk</a>
+    <p class="side-label">FEEDS</p>
+    <a class="side-link" href="{{ url_for('main.index') }}"># home</a>
+    <a class="side-link" href="{{ url_for('main.explore') }}"># explore</a>
+    <a class="side-link" href="{{ url_for('main.following') }}"># following</a>
+    <a class="side-link" href="{{ url_for('main.messages') }}">✉ direct messages</a>
+    <div class="index-profile">
+      <a class="profile-link" href="{{ url_for('main.user', username=current_user.username) }}" aria-label="Open {{ current_user.username }} profile">
+        <span class="profile-avatar-wrap"><img src="{{ current_user.avatar(48) }}" alt=""><i></i></span>
+        <span class="index-profile-copy"><b>{{ current_user.username }}</b><small>Online</small></span>
+      </a>
+    </div>
+  </aside>
+  <main class="feed-main feed-home">
     <header class="feed-header">
       <strong>Edit post</strong>
       <a href="{{ url_for('main.user', username=current_user.username) }}">Cancel</a>
     </header>
-    {% include '_post_composer.html' %}
+    {% set submit_label = 'Save changes' %}
+    <dialog class="composer-dialog" id="post-dialog" aria-labelledby="composer-dialog-title">
+      <div class="composer-dialog-header">
+        <h2 id="composer-dialog-title">Edit post</h2>
+        <a class="composer-close" href="{{ url_for('main.user', username=current_user.username) }}" aria-label="Cancel editing">×</a>
+      </div>
+      {% include '_post_composer.html' %}
+    </dialog>
   </main>
   <aside class="right-sidebar">
     <div class="online-heading">POST EDITOR</div>
-    <p>Format your post with Markdown, or attach a photo or video.</p>
+    <a class="online-user" href="{{ url_for('main.user', username=current_user.username) }}">
+      <span class="avatar avatar-you">{{ current_user.username[:1]|upper }}</span>{{ current_user.username }}
+    </a>
   </aside>
 </div>
+<script>
+  (() => {
+    const dialog = document.getElementById('post-dialog');
+    if (dialog && !dialog.open) dialog.showModal();
+  })();
+</script>
 {% endblock %}

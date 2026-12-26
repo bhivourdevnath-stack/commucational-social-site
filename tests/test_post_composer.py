@@ -102,6 +102,8 @@ class PostComposerCase(unittest.TestCase):
             'post': 'Updated **body**',
         })
         self.assertEqual(response.status_code, 302)
+        self.assertEqual(response.headers['Location'], '/user/writer')
+        self.assertEqual(self.client.get(response.headers['Location']).status_code, 200)
         db.session.refresh(post)
         self.assertEqual(post.title, 'Updated title')
         self.assertEqual(post.body, 'Updated **body**')
@@ -109,6 +111,9 @@ class PostComposerCase(unittest.TestCase):
         response = self.client.get(f'/post/{post.id}/edit')
         self.assertEqual(response.status_code, 200)
         self.assertIn(b'Updated **body**', response.data)
+        self.assertIn(b'<dialog class="composer-dialog" id="post-dialog"', response.data)
+        self.assertIn(b'dialog.showModal()', response.data)
+        self.assertIn(f'action="/post/{post.id}/edit"'.encode(), response.data)
 
     def test_only_author_can_edit_post(self):
         post = Post(title='Private edit', body='', author=self.user)
